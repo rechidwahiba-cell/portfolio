@@ -6,7 +6,7 @@ const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 40);
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
-// Language: English by default, French on request (?lang=fr, or the EN / FR switch)
+// Language: English only
 let LANG = 'en';
 const nf = (n) => Math.round(n).toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-US');
 
@@ -149,35 +149,3 @@ document.querySelectorAll('.story__head').forEach((head) => head.addEventListene
   document.querySelectorAll('.story').forEach((s) => { s.classList.remove('is-open'); s.querySelector('.story__head').setAttribute('aria-expanded', 'false'); });
   story.classList.add('is-open'); head.setAttribute('aria-expanded', 'true');
 }));
-
-// ---- English / French ----
-const META = {
-  en: { title: document.title, desc: document.querySelector('meta[name="description"]').content },
-  fr: { title: 'Wahiba Rechid | Responsable Go-to-Market et Marketing', desc: 'Portfolio de Wahiba Rechid, responsable go-to-market et marketing. Stratégie de marque, lancements produit et croissance inbound pour des entreprises de la tech, de l\u2019éducation et des télécoms.' }
-};
-const i18nEls = [...document.querySelectorAll('[data-fr]')];
-i18nEls.forEach((el) => { el.dataset.en = el.innerHTML; });
-const ariaEls = [...document.querySelectorAll('[data-fr-aria]')];
-ariaEls.forEach((el) => { el.dataset.enAria = el.getAttribute('aria-label'); });
-const altEls = [...document.querySelectorAll('[data-fr-alt]')];
-altEls.forEach((el) => { el.dataset.enAlt = el.getAttribute('alt'); });
-
-function setLang(l, remember) {
-  LANG = l === 'fr' ? 'fr' : 'en';
-  document.documentElement.lang = LANG;
-  i18nEls.forEach((el) => { el.innerHTML = LANG === 'fr' ? el.dataset.fr : el.dataset.en; });
-  ariaEls.forEach((el) => el.setAttribute('aria-label', LANG === 'fr' ? el.dataset.frAria : el.dataset.enAria));
-  altEls.forEach((el) => el.setAttribute('alt', LANG === 'fr' ? el.dataset.frAlt : el.dataset.enAlt));
-  document.title = META[LANG].title;
-  document.querySelector('meta[name="description"]').content = META[LANG].desc;
-  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
-  document.querySelectorAll('[data-count]').forEach((el) => { if (el.closest('.is-in')) el.textContent = format(el, Number(el.dataset.count)); });
-  drawGrowth();
-  if (remember) { try { localStorage.setItem('lang', LANG); } catch (e) {} }
-}
-document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
-(function initLang() {
-  let l = 'en';
-  try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'en'; } catch (e) {}
-  if (l === 'fr') setLang('fr', false);
-})();
